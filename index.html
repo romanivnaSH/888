@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>Modern Restaurant Menu</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin:0; padding:0; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #f5f5f5;
+    color: #333;
+  }
+  header {
+    background: #1a1a1a;
+    color: #fff;
+    padding: 25px;
+    text-align: center;
+    font-size: 32px;
+    letter-spacing: 1px;
+    font-weight: 700;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  }
+  .container {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 30px;
+    gap: 30px;
+    justify-content: center;
+  }
+  .categories {
+    flex: 1 1 200px;
+    max-width: 220px;
+  }
+  .categories button {
+    width: 100%;
+    margin-bottom: 15px;
+    padding: 15px;
+    background: #fff;
+    border: 2px solid #1a1a1a;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .categories button:hover {
+    background: #1a1a1a;
+    color: #fff;
+    transform: translateX(5px);
+  }
+
+  .menu {
+    flex: 2 1 500px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill,minmax(150px,1fr));
+    gap: 20px;
+  }
+  .menu-item {
+    background: #fff;
+    border-radius: 15px;
+    box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+    cursor: pointer;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 15px;
+  }
+  .menu-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 25px rgba(0,0,0,0.2);
+  }
+  .menu-item img {
+    width: 100%;
+    border-radius: 12px;
+    height: 120px;
+    object-fit: cover;
+    margin-bottom: 10px;
+  }
+  .menu-item span {
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .order {
+    flex: 1 1 250px;
+    background: #fff;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+    position: sticky;
+    top: 30px;
+    height: fit-content;
+  }
+  .order h3 { margin-bottom: 15px; }
+  .order-item {
+    display: flex;
+    justify-content: space-between;
+    margin: 10px 0;
+    padding-bottom: 5px;
+    border-bottom: 1px solid #eee;
+  }
+  .checkout {
+    margin-top: 15px;
+    width: 100%;
+    padding: 12px;
+    background: #1a1a1a;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .checkout:hover {
+    background: #333;
+  }
+  #receipt {
+    margin-top: 15px;
+    padding: 10px;
+    background: #f0f0f0;
+    border-radius: 12px;
+  }
+</style>
+</head>
+<body>
+
+<header>🍴 Modern Restaurant</header>
+
+<div class="container">
+  <div class="categories">
+    <button onclick="showMenu('Salads')">Салати</button>
+    <button onclick="showMenu('Drinks')">Напої</button>
+    <button onclick="showMenu('Desserts')">Десерти</button>
+  </div>
+
+  <div class="menu" id="menuItems"></div>
+
+  <div class="order">
+    <h3>Замовлення</h3>
+    <label>Номер столика:</label>
+    <input type="text" id="tableNumber" placeholder="Введіть номер столика">
+    <div id="orderList"></div>
+    <h4>Сума: $<span id="total">0</span></h4>
+    <button class="checkout" onclick="checkout()">Оформити чек</button>
+    <div id="receipt"></div>
+  </div>
+</div>
+
+<script>
+const menuData = {
+  Salads: [
+    {name:"Цезар", price:7, img:"https://picsum.photos/seed/salad1/200"},
+    {name:"Грецький", price:6, img:"https://picsum.photos/seed/salad2/200"},
+    {name:"Овочевий", price:5, img:"https://picsum.photos/seed/salad3/200"}
+  ],
+  Drinks: [
+    {name:"Кола", price:2, img:"https://picsum.photos/seed/drink1/200"},
+    {name:"Сік", price:3, img:"https://picsum.photos/seed/drink2/200"},
+    {name:"Вода", price:1, img:"https://picsum.photos/seed/drink3/200"}
+  ],
+  Desserts: [
+    {name:"Тірамісу", price:5, img:"https://picsum.photos/seed/desert1/200"},
+    {name:"Чізкейк", price:4, img:"https://picsum.photos/seed/desert2/200"},
+    {name:"Морозиво", price:3, img:"https://picsum.photos/seed/desert3/200"}
+  ]
+};
+
+let order = [];
+
+function showMenu(category) {
+  const menuDiv = document.getElementById("menuItems");
+  menuDiv.innerHTML = "";
+  menuData[category].forEach(item => {
+    const div = document.createElement("div");
+    div.className = "menu-item";
+    div.innerHTML = `<img src="${item.img}"><span>${item.name} - $${item.price}</span>`;
+    div.onclick = () => addToOrder(item);
+    menuDiv.appendChild(div);
+  });
+}
+
+function addToOrder(item) {
+  order.push(item);
+  renderOrder();
+}
+
+function renderOrder() {
+  const orderDiv = document.getElementById("orderList");
+  orderDiv.innerHTML = "";
+  let total = 0;
+  order.forEach(item => {
+    total += item.price;
+    const div = document.createElement("div");
+    div.className = "order-item";
+    div.innerHTML = `${item.name} <span>$${item.price}</span>`;
+    orderDiv.appendChild(div);
+  });
+  document.getElementById("total").innerText = total;
+}
+
+function checkout() {
+  const table = document.getElementById("tableNumber").value || "Не вказано";
+  const total = document.getElementById("total").innerText;
+  const receiptDiv = document.getElementById("receipt");
+  let receiptText = `<h4>Чек для столика ${table}</h4>`;
+  order.forEach(item => {
+    receiptText += `<div>${item.name} - $${item.price}</div>`;
+  });
+  receiptText += `<strong>Сума: $${total}</strong>`;
+  receiptDiv.innerHTML = receiptText;
+
+  order = [];
+  renderOrder();
+  document.getElementById("menuItems").innerHTML = "";
+}
+</script>
+
+</body>
+</html>
